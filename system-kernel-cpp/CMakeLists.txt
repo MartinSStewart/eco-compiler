@@ -333,7 +333,11 @@ eco_system_module(SeqDictTrie  POSIX
     src/eco-system/SeqDictTrie/SeqDictTrieExports.cpp)
 # Dynamic's and Json.Auto's kernels moved to eco/experimental (experimental-kernel-cpp/,
 # plans/eco-experimental-package.md).
-foreach(mod FNV SeqDictTrie)
+# LargeData keeps values out of the heap, on the disk once stored (LargeDataExports.cpp); it decodes them
+# with elm/bytes's kernel and compares them with elm/core's `==`, so it builds against elm-kernel-cpp's headers.
+eco_system_module(LargeData    POSIX
+    src/eco-system/LargeData/LargeDataExports.cpp)
+foreach(mod FNV SeqDictTrie LargeData)
     target_include_directories(EcoSystem_${mod} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../elm-kernel-cpp/src)
 endforeach()
 
