@@ -2,8 +2,7 @@ module ListMapTemplateKindsTest exposing (main)
 
 {-| Checks that `List.map` agrees with a reference map for callbacks that change
 the element type, for `Bool` elements and results, for empty and one-element
-lists, and that a list of NaNs from `List.map` is unequal to one built the same
-way.
+lists, and that a list of NaNs from `List.map` equals one built the same way.
 
 `refMap` maps with `List.foldl` and `List.reverse` instead of `List.map`, and
 `agrees f xs` reports whether `List.map f xs` equals `refMap f xs`. The cases
@@ -14,9 +13,9 @@ checked this way:
   - `List Bool` as the input and as the result;
   - an empty list and a one-element list.
 
-NaN is not equal to itself (`nanSelfEq` is `False`), so a list of NaNs produced
-by `List.map` is not equal to another list built the same way (`nanListEq` is
-`False`), even though the two have the same structure. `nanCount` checks that
+NaN equals NaN in eco (`nanSelfEq` is `True`; Elm says `False`), so a list of
+NaNs produced by `List.map` equals another list built the same way (`nanListEq`
+is `True`). `nanCount` checks that
 the mapped list still has three elements.
 
 ## eco
@@ -36,11 +35,6 @@ fourth primitive kind. The empty and singleton cases make the scratch stack push
 zero or one entry, and `eco_scratch_finish_fwd`
 (runtime/src/allocator/RuntimeExports.cpp) take its `n == 0` early return.
 
-The NaN cases guard object identity (CSE_001 in design_docs/invariants.csv): a
-lowering that shared one Float allocation across mapped results would answer
-True on a pointer-equality fast path where structural equality must answer
-False.
-
 -}
 
 -- CHECK: intToFloat: True
@@ -52,8 +46,8 @@ False.
 -- CHECK: boolOut: True
 -- CHECK: empty: True
 -- CHECK: singleton: True
--- CHECK: nanSelfEq: False
--- CHECK: nanListEq: False
+-- CHECK: nanSelfEq: True
+-- CHECK: nanListEq: True
 -- CHECK: nanCount: 3
 
 import Html exposing (text)
@@ -116,8 +110,8 @@ main =
         _ =
             Debug.log "singleton" (agrees (\x -> x + 1) [ 41 ])
 
-        -- A NaN never equals itself, so a list of NaNs never equals another
-        -- list, even one built the same way.
+        -- NaN equals NaN, so a list of NaNs equals another list built the
+        -- same way.
         nans =
             List.map (\x -> nan * toFloat x) [ 1, 2, 3 ]
 

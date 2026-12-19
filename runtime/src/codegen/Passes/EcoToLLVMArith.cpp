@@ -851,7 +851,8 @@ struct FloatGeOpLowering : public OpConversionPattern<FloatGeOp> {
 };
 
 /**
- * Lowers Float `==` to the ordered comparison `oeq`.
+ * Lowers Float `==` to `oeq(a, b) | (uno(a, a) & uno(b, b))`: IEEE equality, except that NaN equals NaN
+ * (`Utils::floatEqual`), so `x == x` holds for every Float.
  */
 struct FloatEqOpLowering : public OpConversionPattern<FloatEqOp> {
     using OpConversionPattern::OpConversionPattern;
@@ -859,15 +860,20 @@ struct FloatEqOpLowering : public OpConversionPattern<FloatEqOp> {
     LogicalResult
     matchAndRewrite(FloatEqOp op, OpAdaptor adaptor,
                     ConversionPatternRewriter &rewriter) const override {
-        rewriter.replaceOpWithNewOp<arith::CmpFOp>(
-            op, arith::CmpFPredicate::OEQ, adaptor.getLhs(), adaptor.getRhs());
+        Location loc = op.getLoc();
+        Value a = adaptor.getLhs(), b = adaptor.getRhs();
+        Value eq = arith::CmpFOp::create(rewriter, loc, arith::CmpFPredicate::OEQ, a, b);
+        Value aNaN = arith::CmpFOp::create(rewriter, loc, arith::CmpFPredicate::UNO, a, a);
+        Value bNaN = arith::CmpFOp::create(rewriter, loc, arith::CmpFPredicate::UNO, b, b);
+        Value bothNaN = arith::AndIOp::create(rewriter, loc, aNaN, bNaN);
+        rewriter.replaceOpWithNewOp<arith::OrIOp>(op, eq, bothNaN);
         return success();
     }
 };
 
 /**
- * Lowers Float `/=` to the unordered comparison `une`, which is true when either operand is NaN: the
- * negation of `==`, as IEEE 754 defines not-equal and Elm (JS `!==`) behaves.
+ * Lowers Float `/=` to `une(a, b) & (ord(a, a) | ord(b, b))`, the negation of `==`: true when the values
+ * differ, a NaN against a number included, but false for two NaNs.
  */
 struct FloatNeOpLowering : public OpConversionPattern<FloatNeOp> {
     using OpConversionPattern::OpConversionPattern;
@@ -875,8 +881,13 @@ struct FloatNeOpLowering : public OpConversionPattern<FloatNeOp> {
     LogicalResult
     matchAndRewrite(FloatNeOp op, OpAdaptor adaptor,
                     ConversionPatternRewriter &rewriter) const override {
-        rewriter.replaceOpWithNewOp<arith::CmpFOp>(
-            op, arith::CmpFPredicate::UNE, adaptor.getLhs(), adaptor.getRhs());
+        Location loc = op.getLoc();
+        Value a = adaptor.getLhs(), b = adaptor.getRhs();
+        Value ne = arith::CmpFOp::create(rewriter, loc, arith::CmpFPredicate::UNE, a, b);
+        Value aNum = arith::CmpFOp::create(rewriter, loc, arith::CmpFPredicate::ORD, a, a);
+        Value bNum = arith::CmpFOp::create(rewriter, loc, arith::CmpFPredicate::ORD, b, b);
+        Value notBothNaN = arith::OrIOp::create(rewriter, loc, aNum, bNum);
+        rewriter.replaceOpWithNewOp<arith::AndIOp>(op, ne, notBothNaN);
         return success();
     }
 };
@@ -979,10 +990,15 @@ Value mixPrimitive(OpBuilder &b, Location loc, Value h, Value v, llvm::StringRef
     if (kind == "int")
         return mix(b, loc, mix(b, loc, mix(b, loc, h, c32(b, loc, kInt)), lo32(b, loc, v)), hi32(b, loc, v));
     if (kind == "float") {
-        // -0.0 hashes as 0.0, since `==` finds them equal.
+        // -0.0 hashes as 0.0, and every NaN as the one quiet NaN (ValueHash.cpp's floatValue), since `==`
+        // finds them equal.
         Value zero = arith::ConstantFloatOp::create(b, loc, b.getF64Type(), llvm::APFloat(0.0));
         Value isZero = arith::CmpFOp::create(b, loc, arith::CmpFPredicate::OEQ, v, zero);
-        Value norm = arith::SelectOp::create(b, loc, isZero, zero, v);
+        Value noZero = arith::SelectOp::create(b, loc, isZero, zero, v);
+        Value nan = arith::ConstantFloatOp::create(b, loc, b.getF64Type(),
+                                                   llvm::APFloat::getQNaN(llvm::APFloat::IEEEdouble()));
+        Value isNaN = arith::CmpFOp::create(b, loc, arith::CmpFPredicate::UNO, v, v);
+        Value norm = arith::SelectOp::create(b, loc, isNaN, nan, noZero);
         Value bits = arith::BitcastOp::create(b, loc, b.getI64Type(), norm);
         return mix(b, loc, mix(b, loc, mix(b, loc, h, c32(b, loc, kFloat)), lo32(b, loc, bits)), hi32(b, loc, bits));
     }

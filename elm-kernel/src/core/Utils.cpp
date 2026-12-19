@@ -165,7 +165,7 @@ static bool seqDictEq(Custom* a, Custom* b, int depth, EqDeferred& deferred);
 /// Returns whether slots `a` and `b`, of kinds `aKind` and `bKind`, hold equal values, with `depth` the
 /// nesting depth `eqHelp` bounds and `deferred` the pairs it leaves for `equal`.
 ///
-/// Same-kind primitives compare by value, Floats with IEEE `==`. Two boxed slots are decided by
+/// Same-kind primitives compare by value, Floats with `floatEqual` (NaN equals NaN). Two boxed slots are decided by
 /// `resolveAndCompare`, or by `eqHelp` one level deeper. A boxed slot and an unboxed one are equal when
 /// the boxed side is a heap Int, Float or Char of the unboxed kind with the same value; any other pair of
 /// different kinds is unequal.
@@ -175,7 +175,7 @@ static bool eqUnboxableSlot(Allocator& allocator,
     if (aKind == bKind) {
         switch (aKind) {
             case 1: return a.i == b.i;
-            case 2: return a.f == b.f;
+            case 2: return floatEqual(a.f, b.f);
             case 3: return a.c == b.c;
             default: {
                 // One word is one value: `eqHelp` answers an object against itself, and `resolveAndCompare` a
@@ -202,7 +202,7 @@ static bool eqUnboxableSlot(Allocator& allocator,
             return static_cast<ElmInt*>(boxedPtr)->value == prim.i;
         }
         if (hdr->tag == Tag_Float && primKind == 2) {
-            return static_cast<ElmFloat*>(boxedPtr)->value == prim.f;
+            return floatEqual(static_cast<ElmFloat*>(boxedPtr)->value, prim.f);
         }
         if (hdr->tag == Tag_Char && primKind == 3) {
             return static_cast<ElmChar*>(boxedPtr)->value == prim.c;
@@ -569,7 +569,7 @@ static bool eqListElem(Elm::Allocator& allocator,
             return static_cast<ElmInt*>(boxedPtr)->value == prim.i;
         }
         if (hdr->tag == Tag_Float && primKind == 2) {
-            return static_cast<ElmFloat*>(boxedPtr)->value == prim.f;
+            return floatEqual(static_cast<ElmFloat*>(boxedPtr)->value, prim.f);
         }
         if (hdr->tag == Tag_Char && primKind == 3) {
             return static_cast<ElmChar*>(boxedPtr)->value == prim.c;
@@ -705,7 +705,7 @@ static bool eqHelpGeneral(void* a, void* b, int depth, EqDeferred& deferred) {
         case Tag_Float: {
             ElmFloat* af = static_cast<ElmFloat*>(a);
             ElmFloat* bf = static_cast<ElmFloat*>(b);
-            return af->value == bf->value;
+            return floatEqual(af->value, bf->value);
         }
 
         case Tag_Char: {

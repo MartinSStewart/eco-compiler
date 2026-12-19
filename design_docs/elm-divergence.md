@@ -194,10 +194,11 @@ Elm's Float follows IEEE 754 in some code paths and not in others. With `nan = 0
 
 eco treats Float as IEEE 754 binary64 everywhere, and makes every comparison path agree:
 
-- `==` and `/=` on Float follow IEEE: `nan == nan` is `False`, and `0.0 == -0.0` is `True`.
-  This holds the same way at the top level and inside tuples, records, custom types, lists,
-  `Dict`, and so on. Equality never takes a shortcut based on pointer identity for values that
-  may contain a Float. *TODO: check `Utils.cpp` equality for an identity shortcut, and decide.*
+- `==` and `/=` on Float are IEEE except that NaN equals NaN: `nan == nan` is `True`, `nan == 1`
+  is `False`, and `0.0 == -0.0` is `True`. So `x == x` holds for every value, and `==` agrees
+  with `compare` (NaN `EQ` NaN). This holds the same way at the top level and inside tuples,
+  records, custom types, lists, `Dict` and `SeqDict` keys, and so on, and every NaN hashes alike.
+  eco's JavaScript output does the same (compiler/kernel-overrides/NaNEquality.js).
 - `<`, `<=`, `>`, `>=` follow IEEE: every comparison with NaN is `False`. This is the same
   whether the operator is applied directly, passed as a function, or used at a polymorphic
   type after monomorphization.
@@ -621,8 +622,8 @@ what eco guarantees.*
 | `1 / toFloat (remainderBy 4 -4)` | `-Infinity` (the Int is `-0`) | `Infinity` |
 | `round (0/0)` | NaN in an Int | *TODO* (proposed `0`) |
 | `Char.toUpper 'ß'` | `"SS"` in a Char | `'ß'` |
-| `nan == nan` | `False` | `False` |
-| `(nan, nan) == (nan, nan)` | `True` if same object | `False` |
+| `nan == nan` | `False` | `True` |
+| `(nan, nan) == (nan, nan)` | `True` if same object | `True` |
 | `nan < 1`, `nan > 1` | depends on syntax | `False`, `False` |
 | `compare nan 1` / `compare 1 nan` | `GT` / `GT` | *proposed* totalOrder: `GT` / `LT` |
 | `max nan 1` vs `max 1 nan` | differ | both NaN (proposed) |

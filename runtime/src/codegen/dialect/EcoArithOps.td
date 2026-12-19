@@ -685,8 +685,8 @@ def Eco_FloatEqOp : Eco_Op<"float.eq", [Pure, Commutative]> {
   let summary = "Float equality comparison";
   let description = [{
     Compare two floats for equality. Returns i1 (Bool).
-    Returns false if either operand is NaN (ordered comparison).
-    Note: NaN != NaN per IEEE 754.
+    IEEE 754 equality, except that NaN equals NaN (a NaN against a number is false),
+    so `x == x` holds for every Float. -0 equals +0.
 
     ```mlir
     %result = eco.float.eq %a, %b : f64
@@ -701,8 +701,7 @@ def Eco_FloatNeOp : Eco_Op<"float.ne", [Pure, Commutative]> {
   let summary = "Float not-equal comparison";
   let description = [{
     Compare two floats for inequality. Returns i1 (Bool).
-    Returns true if either operand is NaN (the unordered comparison `une`).
-    Note: NaN != NaN per IEEE 754.
+    The negation of eco.float.eq: false for two NaNs, true for a NaN against a number.
 
     ```mlir
     %result = eco.float.ne %a, %b : f64

@@ -2,9 +2,9 @@ module LinearAlgebraEqualityTest exposing (main)
 
 {-| `==` and `/=` on elm-explorations/linear-algebra values, which Elm compares element by element
 (`_Utils_eqHelp` walks a `Float64Array`'s indices with `===`): equal vectors built separately are
-equal, unequal ones are not, a vector holding NaN equals itself only when it is the same value (bound
-to one name), and -0 equals 0. Also inside tuples, lists, records and `Maybe`. The expected output
-is stock Elm's.
+equal, unequal ones are not, a vector holding NaN equals an equal copy, as NaN equals NaN in eco (stock Elm: only when it
+is the same value, bound to one name), and -0 equals 0. Also inside tuples, lists, records and `Maybe`. The expected output
+is stock Elm's, except for the NaN copy.
 
 -}
 
@@ -19,7 +19,7 @@ is stock Elm's.
 -- CHECK: mat4 identity itself: True
 -- CHECK: mat4 unequal: False
 -- CHECK: nan vector, same name: True
--- CHECK: nan vector, equal copy: False
+-- CHECK: nan vector, equal copy: True
 -- CHECK: nan vector /= itself: False
 -- CHECK: -0 vs 0: True
 -- CHECK: -0 vs 0, Mat4: True

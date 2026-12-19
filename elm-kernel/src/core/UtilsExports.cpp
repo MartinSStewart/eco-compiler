@@ -144,14 +144,15 @@ HPtr Elm_Kernel_Utils_ge(HPtr a, HPtr b) {
     return HPtr::fromBits(Export::encodeBoxedBool(Utils::ge(Export::toPtr(a.toBits()), Export::toPtr(b.toBits()))));
 }
 
-// The C++ operators give Elm's results: IEEE 754 comparison for Floats, so a NaN is unequal to itself and
-// orders with nothing, and code-point order on the low 32 bits for Chars. Each returns True or False.
+// The C++ operators give Elm's results: IEEE 754 comparison for Floats, so a NaN orders with nothing, and
+// code-point order on the low 32 bits for Chars. Each returns True or False. Float `==` and `/=` are the
+// exception: `Utils::floatEqual`, in which NaN equals NaN.
 HPtr Elm_Kernel_Utils_equal_Int   (int64_t  a, int64_t  b) { return HPtr::fromBits(Export::encodeBoxedBool(a == b)); }
-HPtr Elm_Kernel_Utils_equal_Float (double   a, double   b) { return HPtr::fromBits(Export::encodeBoxedBool(a == b)); }
+HPtr Elm_Kernel_Utils_equal_Float (double   a, double   b) { return HPtr::fromBits(Export::encodeBoxedBool(Utils::floatEqual(a, b))); }
 HPtr Elm_Kernel_Utils_equal_Char  (uint64_t a, uint64_t b) { return HPtr::fromBits(Export::encodeBoxedBool((a & 0xFFFFFFFFu) == (b & 0xFFFFFFFFu))); }
 
 HPtr Elm_Kernel_Utils_notEqual_Int  (int64_t  a, int64_t  b) { return HPtr::fromBits(Export::encodeBoxedBool(a != b)); }
-HPtr Elm_Kernel_Utils_notEqual_Float(double   a, double   b) { return HPtr::fromBits(Export::encodeBoxedBool(a != b)); }
+HPtr Elm_Kernel_Utils_notEqual_Float(double   a, double   b) { return HPtr::fromBits(Export::encodeBoxedBool(!Utils::floatEqual(a, b))); }
 HPtr Elm_Kernel_Utils_notEqual_Char (uint64_t a, uint64_t b) { return HPtr::fromBits(Export::encodeBoxedBool((a & 0xFFFFFFFFu) != (b & 0xFFFFFFFFu))); }
 
 HPtr Elm_Kernel_Utils_lt_Int  (int64_t  a, int64_t  b) { return HPtr::fromBits(Export::encodeBoxedBool(a < b)); }
