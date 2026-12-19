@@ -409,6 +409,7 @@ struct Hasher {
     void floatValue(f64 f) {
         mix(kFloat);
         if (f == 0.0) f = 0.0; // -0.0 == 0.0
+        if (f != f) f = __builtin_nan(""); // every NaN == every other NaN, so all hash as one
         u64 bits;
         memcpy(&bits, &f, 8);
         mix64(bits);

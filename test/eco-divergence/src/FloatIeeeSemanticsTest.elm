@@ -3,8 +3,9 @@ module FloatIeeeSemanticsTest exposing (main)
 {-| eco's Float semantics (design_docs/float-semantics.md): one IEEE-consistent model, as
 WebAssembly chose, in place of Elm's JS-generator-dependent behaviour.
 
-  - `==` `/=` `<` `<=` `>` `>=` are IEEE 754 comparisons whatever the operands are: every
-    order comparison with a NaN is False, `/=` is the negation of `==`.
+  - `<` `<=` `>` `>=` are IEEE 754 comparisons whatever the operands are: every order
+    comparison with a NaN is False. `==` is IEEE 754 equality except that NaN equals NaN
+    (FloatNaNEqualityTest), and `/=` is the negation of `==`.
   - `compare` is a total order: NaN equals NaN and is greater than every number, and -0
     equals +0. `sort`, `Dict` and `Set` use it, and so do the order operators on tuples and
     lists.
@@ -35,8 +36,8 @@ formatted by the helpers below, not Debug.toString.
 -- CHECK: var one >= nan: "False"
 -- CHECK: var nan > nan: "False"
 -- CHECK: var nan >= nan: "False"
--- CHECK: var nan == nan: "False"
--- CHECK: var nan /= nan: "True"
+-- CHECK: var nan == nan: "True"
+-- CHECK: var nan /= nan: "False"
 -- CHECK: compare nan 1: "GT"
 -- CHECK: compare 1 nan: "LT"
 -- CHECK: compare nan nan: "EQ"
@@ -55,7 +56,7 @@ formatted by the helpers below, not Debug.toString.
 -- CHECK: compare list nan: "LT"
 -- CHECK: tuple nan lt: "False"
 -- CHECK: list nan gt: "True"
--- CHECK: tuple nan eq: "False"
+-- CHECK: tuple nan eq: "True"
 -- CHECK: sort: "1,2,3,NaN,NaN"
 -- CHECK: sortBy: "1,2,3,NaN,NaN"
 -- CHECK: dict size: "2"

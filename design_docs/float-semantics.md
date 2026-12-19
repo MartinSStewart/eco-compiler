@@ -15,7 +15,7 @@ The tests are the contract:
 - `test/eco-divergence/src/FloatIeeeSemanticsTest.elm` (native): eco's semantics, every operation and path.
 - `test/elm-conformance/src/FloatEdgeTest.elm`: rows where eco and Elm agree, recorded from Elm
   on node and run on both targets.
-- `test/eco-divergence/src/FloatDivergenceTest.elm`, `FloatNaNOrderTest.elm`,
+- `test/eco-divergence/src/FloatDivergenceTest.elm`, `FloatNaNOrderTest.elm`, `FloatNaNEqualityTest.elm`,
   `FloatToIntRangeTest.elm`: the cases where eco differs, with eco's results as CHECK lines and
   Elm's, recorded on node, as `-- ELM:` lines, so each difference stays visible.
 
@@ -23,7 +23,7 @@ The tests are the contract:
 
 | Operation | eco |
 |---|---|
-| `==` `/=` | IEEE 754: `nan == x` is False, `nan /= x` is True (`oeq`, `une`). |
+| `==` `/=` | IEEE 754, except that NaN equals NaN: `nan == nan` is True, `nan == 1` is False, `-0 == 0` is True; `/=` is the negation. So `x == x` for every value, and `==` agrees with `compare`. Every NaN hashes alike (Dict, SeqDict, Hashed keys). |
 | `<` `<=` `>` `>=` | IEEE 754 ordered comparisons: False whenever an operand is NaN, whatever the operands are (literal or not). |
 | `compare` | A total order: NaN equals NaN and is greater than every number (including +∞); -0 equals +0. |
 | `<` `<=` `>` `>=` on tuples and lists | By `compare`'s total order, element by element (IEEE has no order on aggregates). |
@@ -45,6 +45,7 @@ source literal, the JS generator emits the raw JS operator (IEEE); otherwise it 
 | Case | Elm | eco |
 |---|---|---|
 | `one > nan`, `nan > one`, `nan >= nan` (no literal operand) | True | False |
+| `nan == nan`, `( nan, 1 ) == ( nan, 1 )` | False (but True for one tuple against itself) | True |
 | `compare 1 nan` / `compare nan nan` | GT / GT | LT / EQ |
 | `max 1 nan` / `max nan 1` | 1 / NaN (depends on argument order) | NaN / NaN |
 | `min 1 nan` / `min nan 1` | NaN / 1 | NaN / NaN |
@@ -54,7 +55,11 @@ source literal, the JS generator emits the raw JS operator (IEEE); otherwise it 
 | `round nan`, `floor nan`, `round (1/0)` | NaN or Infinity as an "Int" | 0, or the Int bound |
 | `truncate 3e10` | -64771072 (32-bit wrap) | 30000000000 |
 
-Everything else agrees, including `==` and `/=` with NaN, comparisons with a literal operand,
+eco's JavaScript output matches native for `==`, `/=` and `compare` with NaN
+(compiler/kernel-overrides/NaNEquality.js and NaNOrder.js), but keeps Elm's behaviour for the
+order operators, `max`, `min`, `clamp` and `List.sort`.
+
+Everything else agrees, including `==` and `/=` with a number and NaN, comparisons with a literal operand,
 `compare` with numbers, and `round`'s ties.
 
 ## Hardware cost

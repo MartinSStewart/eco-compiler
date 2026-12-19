@@ -1,18 +1,19 @@
 module CompilerIssue2362NanTupleEqualityTest exposing (main)
 
-{-| A tuple holding NaN is not equal to anything, including itself.
+{-| A tuple holding NaN equals itself and an equal copy, consistently.
 
 <https://github.com/elm/compiler/issues/2362>
 
-NaN is not equal to itself, so `p == q`, two separately built `( NaN, 1 )` tuples, and `p == p`,
-one tuple compared with itself, must both be False. Elm 0.19.1 returns False for `p == q` but True
-for `p == p`, because its equality first checks whether both sides are the same JavaScript object.
+eco finds NaN equal to NaN (design_docs/float-semantics.md), so `p == q`, two separately built
+`( NaN, 1 )` tuples, and `p == p`, one tuple compared with itself, are both True. Elm 0.19.1 returns
+False for `p == q` but True for `p == p`, because its equality first checks whether both sides are
+the same JavaScript object; the point of the issue is that the two must agree.
 
 -}
 
--- CHECK: nan == nan: False
--- CHECK: p == q: False
--- CHECK: p == p: False
+-- CHECK: nan == nan: True
+-- CHECK: p == q: True
+-- CHECK: p == p: True
 
 import Html exposing (text)
 

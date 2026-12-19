@@ -81,6 +81,13 @@ HPointer compare(void* a, void* b);
 /// `a` and `b` must be the addresses of heap or `PermanentSpace` objects, or null. Allocates nothing.
 int cmp3(void* a, void* b);
 
+/// Returns whether Floats `a` and `b` are equal for `==`: IEEE 754 equality, except that NaN equals NaN
+/// (whatever its sign and payload), so that `x == x` holds for every value. -0 equals +0. This is the
+/// equality of `compareFloat`'s total order (it returns 0 exactly when this returns true).
+inline bool floatEqual(double a, double b) {
+    return a == b || (a != a && b != b);
+}
+
 /// Returns -1, 0 or 1 as `a` is below, equal to or above `b` in Float's total order, in which NaN equals
 /// NaN and is above every number, and -0 equals +0.
 ///

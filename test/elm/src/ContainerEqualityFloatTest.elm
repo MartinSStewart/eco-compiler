@@ -4,7 +4,7 @@ module ContainerEqualityFloatTest exposing (main)
 infinities and negative zero.
 
 `Float` equality inside a container is the same as outside it: `NaN == NaN` is
-False, so a container holding NaN is unequal even to an identical container;
+True in eco (False in Elm), so a container holding NaN equals an identical container;
 `-0.0 == 0.0` is True, so `[ 0.0, -0.0 ]` equals `[ -0.0, 0.0 ]`; and
 `Infinity` equals itself but not `-Infinity`.
 
@@ -21,20 +21,20 @@ False, so a container holding NaN is unequal even to an identical container;
 -- CHECK: pairFirstDiff: False
 -- CHECK: pairSecondDiff: False
 -- CHECK: pairNegZero: True
--- CHECK: pairNaNFirst: False
--- CHECK: pairNaNSecond: False
+-- CHECK: pairNaNFirst: True
+-- CHECK: pairNaNSecond: True
 -- CHECK: pairPosInf: True
 -- CHECK: pairInfSignDiff: False
 -- CHECK: tripleEqual: True
 -- CHECK: tripleMidDiff: False
 -- CHECK: tripleAllNegZero: True
--- CHECK: tripleNaNMid: False
+-- CHECK: tripleNaNMid: True
 -- CHECK: tripleMixedInf: True
 -- CHECK: listEqual: True
 -- CHECK: listLenDiff: False
 -- CHECK: listEmpty: True
 -- CHECK: listNegZero: True
--- CHECK: listNaN: False
+-- CHECK: listNaN: True
 -- CHECK: listInfPair: True
 -- CHECK: listInfSignDiff: False
 

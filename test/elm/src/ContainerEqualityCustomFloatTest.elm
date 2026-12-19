@@ -3,15 +3,15 @@ module ContainerEqualityCustomFloatTest exposing (main)
 {-| Checks `==` on custom-type values whose fields are `Float`, including NaN,
 infinities and negative zero.
 
-A constructor's fields are compared with `Float` equality, so `NaN` is unequal
-even to itself, `-0.0` equals `0.0`, and the two infinities differ from each
+A constructor's fields are compared with `Float` equality, so `NaN` equals
+`NaN` (in eco; not in Elm), `-0.0` equals `0.0`, and the two infinities differ from each
 other. Custom types are not `comparable`, so only `==` is used.
 
   - `Point` (two fields): equal, differing in each field, `0.0` against `-0.0`
-    (True), NaN in either field (False), positive infinity on both sides (True)
+    (True), NaN in either field (True), positive infinity on both sides (True)
     and opposite infinities (False).
   - `Triple` (three fields): equal, differing in the middle, zeros of mixed
-    sign (True), NaN in the middle (False), and infinities with mixed-sign zeros
+    sign (True), NaN in the middle (True), and infinities with mixed-sign zeros
     (True).
   - Two different constructors of `Shape` with the same payload (False).
 
@@ -21,14 +21,14 @@ other. Custom types are not `comparable`, so only `==` is used.
 -- CHECK: ptXDiff: False
 -- CHECK: ptYDiff: False
 -- CHECK: ptNegZero: True
--- CHECK: ptNaNFirst: False
--- CHECK: ptNaNSecond: False
+-- CHECK: ptNaNFirst: True
+-- CHECK: ptNaNSecond: True
 -- CHECK: ptPosInf: True
 -- CHECK: ptInfSign: False
 -- CHECK: triEqual: True
 -- CHECK: triMidDiff: False
 -- CHECK: triAllNegZero: True
--- CHECK: triNaNMid: False
+-- CHECK: triNaNMid: True
 -- CHECK: triMixedInf: True
 -- CHECK: mixedCtorDiff: False
 

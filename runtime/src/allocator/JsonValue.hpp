@@ -298,7 +298,7 @@ inline bool jsMemberOrder(const uint32_t* keyId, const uint64_t* index, size_t n
 /// 0; +-Infinity equals itself).
 inline bool numbersEqual(bool aIsInt, i64 ai, f64 af, bool bIsInt, i64 bi, f64 bf) {
     if (aIsInt && bIsInt) return ai == bi;
-    if (!aIsInt && !bIsInt) return af == bf;
+    if (!aIsInt && !bIsInt) return af == bf || (af != af && bf != bf);  // NaN equals NaN, as Float `==`
     i64 asInt;
     const f64 f = aIsInt ? bf : af;
     const i64 i = aIsInt ? ai : bi;
